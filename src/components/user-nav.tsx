@@ -9,9 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { signOut, useSession } from "@/lib/auth";
-import { authQueries } from "@/services/queries";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
 interface UserNavProps {
@@ -25,15 +22,19 @@ interface UserNavProps {
 export function UserNav({
   user = { name: "Demo User", email: "demo@example.com" },
 }: UserNavProps) {
-  const { data } = useSession();
-  const queryClient = useQueryClient();
   const router = useRouter();
 
   const handleLogout = async () => {
-    await signOut();
-    await queryClient.invalidateQueries({ queryKey: authQueries.all });
-    router.invalidate();
+    console.log("Logout clicked (auth removed)");
+    // Optionally redirect to home or login page:
+    // router.navigate({ to: "/" });
   };
+
+  const initials = user.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <DropdownMenu>
@@ -41,27 +42,20 @@ export function UserNav({
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
             <AvatarImage
-              src={data?.user?.image || ""}
-              alt={data?.user?.name}
+              src={user.avatar || ""}
+              alt={user.name}
               referrerPolicy="no-referrer"
             />
-            <AvatarFallback>
-              {data?.user?.name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")}
-            </AvatarFallback>
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
-              {data?.user?.name}
-            </p>
+            <p className="text-sm font-medium leading-none">{user.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {data?.user?.email}
+              {user.email}
             </p>
           </div>
         </DropdownMenuLabel>

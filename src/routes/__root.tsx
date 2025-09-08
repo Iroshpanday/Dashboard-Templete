@@ -19,12 +19,7 @@ import { Providers } from "@/components/providers";
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
-  beforeLoad: async ({ context }) => {
-    const userSession = await context.queryClient.fetchQuery(
-      authQueries.user()
-    );
-    return { userSession };
-  },
+  
   head: () => ({
     meta: [
       {
